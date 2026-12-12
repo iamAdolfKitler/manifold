@@ -1,0 +1,7 @@
+build/
+cmake-build-*/
+*.o
+*.d
+*.a
+*.dylib
+.DS_Store
