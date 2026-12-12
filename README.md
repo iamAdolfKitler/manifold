@@ -58,8 +58,8 @@ An interactive, GPU-accelerated **Internal Combustion Engine Simulator, Acoustic
 ## Build & Run
 
 ### Prerequisites
-- **[NoGravity](https://github.com/iamAdolfKitler/nogravity)** built in the parent directory (`../build/libnogravity.a` and `../include/`)
 - **SDL3** and **FreeType 2** (`brew install sdl3 freetype` on macOS)
+- All required **NoGravity** thermodynamic & slider-crank physics sources are bundled in `vendor/nogravity/`—no external physics engine setup required.
 
 ### Compile & Launch (macOS)
 ```bash

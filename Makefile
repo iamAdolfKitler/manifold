@@ -4,11 +4,8 @@ SDL_LIBS   := $(shell pkg-config --libs sdl3)
 FT_CFLAGS  := $(shell pkg-config --cflags freetype2)
 FT_LIBS    := $(shell pkg-config --libs freetype2)
 
-NOGRAVITY_DIR ?= $(if $(wildcard ../include/nogravity/nogravity.hpp),..,../nogravity)
-
-CXXFLAGS ?= -std=c++20 -O3 -Wall -Wextra -MMD -MP -Isrc -I$(NOGRAVITY_DIR)/include $(SDL_CFLAGS) $(FT_CFLAGS) -pthread
-NOGRAVITY_LIB := $(NOGRAVITY_DIR)/build/libnogravity.a
-LDFLAGS := $(NOGRAVITY_LIB) $(SDL_LIBS) $(FT_LIBS) -pthread
+CXXFLAGS ?= -std=c++20 -O3 -Wall -Wextra -MMD -MP -Isrc -Ivendor/nogravity/include $(SDL_CFLAGS) $(FT_CFLAGS) -pthread
+LDFLAGS := $(SDL_LIBS) $(FT_LIBS) -pthread
 
 SRCS := \
 	src/main.cpp \
@@ -18,9 +15,11 @@ SRCS := \
 	src/render/font_atlas.cpp \
 	src/render/canvas_2d.cpp \
 	src/render/engine_renderer.cpp \
-	src/ui/cockpit_ui.cpp
+	src/ui/cockpit_ui.cpp \
+	vendor/nogravity/src/thermo/gas.cpp \
+	vendor/nogravity/src/thermo/engine_sim.cpp
 
-OBJS := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS))
+OBJS := $(patsubst %.cpp,build/obj/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 TARGET := build/Manifold
 
@@ -28,16 +27,13 @@ TARGET := build/Manifold
 
 .PHONY: all run smoke-test clean
 
-all: $(NOGRAVITY_LIB) $(TARGET)
+all: $(TARGET)
 
-$(NOGRAVITY_LIB):
-	$(MAKE) -C $(NOGRAVITY_DIR) libs
-
-build/obj/%.o: src/%.cpp
+build/obj/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(TARGET): $(OBJS) $(NOGRAVITY_LIB)
+$(TARGET): $(OBJS)
 	@mkdir -p $(dir $@)
 	$(CXX) $(OBJS) -o $@ $(LDFLAGS)
 
